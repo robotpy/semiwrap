@@ -111,6 +111,8 @@ jobs:
           python_version: '3.9'
         - os: ubuntu-24.04-arm
           python_version: '3.11'
+        - os: windows-11-arm
+          python_version: '3.12'
 
     steps:
     - uses: actions/checkout@v6
