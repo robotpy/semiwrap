@@ -4,8 +4,28 @@ from cxxheaderparser.options import ParserOptions
 from semiwrap.autowrap.buffer import RenderBuffer
 from semiwrap.autowrap.cxxparser import parse_header
 from semiwrap.autowrap.generator_data import GeneratorData
-from semiwrap.autowrap.render_pybind11 import genmethod
+from semiwrap.autowrap.render_pybind11 import cls_init, genmethod
 from semiwrap.config.autowrap_yml import AutowrapConfigYaml
+
+
+@pytest.mark.parametrize("release", [None, False, True])
+def test_destructor_gil_policy(tmp_path, release):
+    header = tmp_path / "worker.h"
+    header.write_text("struct Worker final { ~Worker(); };")
+    yml = tmp_path / "worker.yml"
+    settings = (
+        "{}" if release is None else f"release_gil_before_calling_cpp_dtor: {release}"
+    )
+    yml.write_text(f"classes:\n  Worker:\n    {settings}\n")
+    cfg = AutowrapConfigYaml.from_file(yml)
+    hctx = parse_header(
+        "worker", header, tmp_path, GeneratorData(cfg, yml), ParserOptions(), {}, False
+    )
+    r = RenderBuffer()
+    cls_init(r, hctx.classes[0], '"Worker"')
+    code = r.getvalue()
+    assert "py::is_final()" in code
+    assert ("py::release_gil_before_calling_cpp_dtor()" in code) is (release is True)
 
 
 @pytest.mark.parametrize("return_type", ["void", "int"])
