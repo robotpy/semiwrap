@@ -846,6 +846,7 @@ class AutowrapVisitor:
             constants=constants,
             inline_code=class_data.inline_code or "",
             force_multiple_inheritance=class_data.force_multiple_inheritance,
+            release_gil_before_calling_cpp_dtor=class_data.release_gil_before_calling_cpp_dtor,
             is_polymorphic=is_polymorphic,
             auto_repr=(
                 class_data.auto_repr

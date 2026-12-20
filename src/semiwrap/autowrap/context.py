@@ -474,6 +474,7 @@ class ClassContext:
 
     #: User specified settings
     force_multiple_inheritance: bool
+    release_gil_before_calling_cpp_dtor: bool
 
     #
     # Everything else

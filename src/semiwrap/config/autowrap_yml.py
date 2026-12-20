@@ -466,6 +466,11 @@ class ClassData:
     #: implicit constructors.
     nodelete: bool = False
 
+    #: Release the GIL before pybind11 calls the C++ destructor. Useful if the
+    #: destructor waits for a thread that needs the GIL. Any destructor code
+    #: that accesses Python objects must acquire the GIL itself.
+    release_gil_before_calling_cpp_dtor: bool = False
+
     #: Set the python name of the class to this
     rename: Optional[str] = None
 

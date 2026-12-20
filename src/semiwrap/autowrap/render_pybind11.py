@@ -437,6 +437,9 @@ def cls_init(
     if cls.force_multiple_inheritance:
         init_params.append("py::multiple_inheritance()")
 
+    if cls.release_gil_before_calling_cpp_dtor:
+        init_params.append("py::release_gil_before_calling_cpp_dtor()")
+
     r.writeln(f'{cls.var_name}({", ".join(init_params)}),')
 
     for idx, enum in enumerate(cls.enums, start=1):
