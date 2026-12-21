@@ -10,7 +10,7 @@ from semiwrap.autowrap.render_wrapped import (
     _resolve_inline_code_namespace,
     render_wrapped_cpp,
 )
-from semiwrap.config.autowrap_yml import AutowrapConfigYaml, EnumData
+from semiwrap.config.autowrap_yml import AutowrapConfigYaml, ClassData, EnumData
 
 
 def test_inline_code_requires_namespace_for_multiple_targets():
@@ -97,3 +97,29 @@ def test_anonymous_enum_helpers_keep_indexed_names(tmp_path):
         assert f"::semiwrap_enum_anonymous_{index} enum{index};" in rendered
         assert f"enum{index}(m, m)," in rendered
         assert f"enum{index}.finish();" in rendered
+
+
+def test_unary_dereference_operator_is_not_wrapped(tmp_path):
+    # pybind11 has no operator for unary '*' (dereference), so generating
+    # `py::self` for it produces code that does not compile
+    header = tmp_path / "deref.h"
+    header.write_text(
+        "class Deref {\n"
+        "public:\n"
+        "    int operator*() const { return 1; }\n"
+        "    int operator-() const { return 2; }\n"
+        "};\n"
+    )
+    config = AutowrapConfigYaml(classes={"Deref": ClassData()})
+    hctx = parse_header(
+        "deref",
+        header,
+        tmp_path,
+        GeneratorData(config, tmp_path / "deref.yml"),
+        ParserOptions(),
+        {},
+        False,
+    )
+    rendered = render_wrapped_cpp(hctx)
+    assert "def(* py::self" not in rendered
+    assert "def(- py::self" in rendered
