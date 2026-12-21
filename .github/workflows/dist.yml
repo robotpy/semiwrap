@@ -128,7 +128,7 @@ jobs:
         path: dist
 
     - name: Setup ccache
-      uses: hendrikmuhs/ccache-action@v1.2.28
+      uses: robotpy/ccache-action@fork
       with:
           key: ${{ matrix.os }}-${{ matrix.python_version }}
           variant: ccache
