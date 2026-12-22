@@ -134,16 +134,15 @@ def test_unary_dereference_operator_with_cpp_code_is_wrapped(tmp_path):
     # A user-supplied cpp_code for unary '*' is kept, so it can still be bound
     header = tmp_path / "deref.h"
     header.write_text(
-        "class Deref {\n"
-        "public:\n"
-        "    int operator*() const { return 1; }\n"
-        "};\n"
+        "class Deref {\n" "public:\n" "    int operator*() const { return 1; }\n" "};\n"
     )
     config = AutowrapConfigYaml(
         classes={
             "Deref": ClassData(
                 methods={
-                    "operator*": FunctionData(cpp_code="[](const Deref &d) { return *d; }")
+                    "operator*": FunctionData(
+                        cpp_code="[](const Deref &d) { return *d; }"
+                    )
                 }
             )
         }
