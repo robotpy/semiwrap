@@ -1178,12 +1178,9 @@ class AutowrapVisitor:
 
         operator = method.operator
 
-        # Ignore some operators, deleted methods, destructors. Unary '*' is
-        # dereference, which pybind11 has no operator for (py::self only
-        # supports the binary form)
+        # Ignore some operators, deleted methods, destructors
         if (
             (operator and operator not in _operators)
-            or (operator == "*" and not method.parameters)
             or method.destructor
             or method.deleted
         ):
@@ -1208,6 +1205,12 @@ class AutowrapVisitor:
             state.access == "private",
         )
         if method_data.ignore:
+            return
+
+        # Unary '*' is dereference, which pybind11 has no operator for (py::self
+        # only supports the binary form). Skip it unless the user supplies
+        # their own cpp_code for it
+        if operator == "*" and not method.parameters and not method_data.cpp_code:
             return
 
         fctx = self._on_fn_or_method(
